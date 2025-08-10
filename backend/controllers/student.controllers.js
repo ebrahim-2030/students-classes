@@ -24,7 +24,7 @@ export const createStudent = async (req, res) => {
       studentName,
       lastname,
       email,
-      admissionDate,
+      admissionDate, 
     });
 
     const savedStudent = await newStudent.save();
