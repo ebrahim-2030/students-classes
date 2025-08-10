@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 const studentSchema = new mongoose.Schema(
   {
-    name: {
+    studentName: {
       type: String,
       required: true,
     },
@@ -13,15 +13,15 @@ const studentSchema = new mongoose.Schema(
     email: {
       type: String,
       required: true,
+      unique: true,
     },
     admissionDate: Date,
     enrollments: [
       {
-        type: Schema.Types.ObjectId,
+        type: mongoose.Schema.Types.ObjectId,
         ref: "Enrollment",
       },
     ],
-    
   },
   { timestamps: true }
 );
