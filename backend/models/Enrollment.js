@@ -12,19 +12,11 @@ const enrollmentSchema = new mongoose.Schema(
       ref: "Class",
       required: true,
     },
-    enrollmentDate: {
-      type: Date,
-      default: Date.now,
-    },
-    grade: String,
-    status: {
-      type: String,
-      enum: ["active", "withdrawn", "completed"],
-      default: "active",
-    },
+
   },
   { timestamps: true }
 );
+
 
 const Enrollment = mongoose.model("Enrollment", enrollmentSchema);
 

@@ -1,24 +1,17 @@
 import mongoose from "mongoose";
 
 const classSchema = new mongoose.Schema({
-  student: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Student",
-  },
-  class: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Class",
-  },
-  enrollmentDate: {
-    type: Date,
-    default: Date.now,
-  },
-  grade: String,
-  status: {
+  title: {
     type: String,
-    default: "active",
+    required: true
   },
-});
+  code: {
+    type: String,
+    required: true
+  },
+  description: String
+  
+}, {timestamps: true});
 
 const Class = mongoose.model("Class", classSchema);
 

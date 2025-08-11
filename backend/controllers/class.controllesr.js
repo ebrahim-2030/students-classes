@@ -1,20 +1,19 @@
-import Class from "../models/Class.js"
+import Class from "../models/Class.js";
 
 // create class
 export const createClass = async (req, res) => {
-  const { enrollmentDate, grade, status } = req.body;
+  const { title, code } = req.body;
 
   try {
-    if (!enrollmentDate || !grade || !status) {
+    if (!title || !code) {
       return res
         .status(400)
         .json({ success: false, message: "All fields are required" });
     }
 
     const newClass = {
-      enrollmentDate,
-      grade,
-      status,
+      title,
+      code,
     };
 
     const savedClass = await Class.create(newClass);
@@ -50,12 +49,42 @@ export const getAllClasses = async (req, res) => {
   }
 };
 
-// delete class
-export const deleteClass = async (req, res) => {
-  const { classId } = req.params;
+// get class by id
+export const getSingleClass = async (req, res) => {
+  const { id } = req.params;
 
   try {
-    const deletedClass = await Class.findOneAndDelete(classId);
+    const singeClass = await Class.findById(id);
+
+    if (!singeClass) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Class not found" });
+    }
+
+    res.status(200).json({ success: true, data: singeClass });
+  } catch (err) {
+    console.error("ERROR IN GET SINGLE CLASS CONTROLLER:", err.message);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      error: err.message,
+    });
+  }
+};
+
+// delete a class
+export const deleteClass = async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const deletedClass = await Class.findOneAndDelete(id);
+
+    if (!deletedClass) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Class not found" });
+    }
     res.status(200).json({ success: false, data: deletedClass });
   } catch (err) {
     console.error("ERROR IN DELETE CLASS CONTROLLER:", err.message);
@@ -67,3 +96,37 @@ export const deleteClass = async (req, res) => {
   }
 };
 
+// update a class
+export const updateClass = async (req, res) => {
+  const { id } = req.params;
+  const { title, code, description } = req.body;
+
+  try {
+    const existingClass = await Class.findById(id);
+
+    if (!existingClass) {
+      return res
+        .status(404)
+        .json({ success: true, message: "Class not found" });
+    }
+
+    const updatedClass = await Class.findByIdAndUpdate(
+      existingClass._id,
+      {
+        title,
+        code,
+        description,
+      },
+      { new: true }
+    );
+
+    res.status(200).json({success: true, data: updatedClass});
+  } catch (err) {
+    console.error("ERROR IN UPDATE CLASS CONTROLLER:", err.message);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      error: err.message,
+    });
+  }
+};

@@ -15,13 +15,6 @@ const studentSchema = new mongoose.Schema(
       required: true,
       unique: true,
     },
-    admissionDate: Date,
-    enrollments: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Enrollment",
-      },
-    ],
   },
   { timestamps: true }
 );
