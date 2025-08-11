@@ -3,12 +3,12 @@ import mongoose from "mongoose";
 const enrollmentSchema = new mongoose.Schema(
   {
     student: {
-      type: Schema.Types.ObjectId,
+      type: mongoose.Schema.Types.ObjectId,
       ref: "Student",
       required: true,
     },
     class: {
-      type: Schema.Types.ObjectId,
+      type: mongoose.Schema.Types.ObjectId,
       ref: "Class",
       required: true,
     },
