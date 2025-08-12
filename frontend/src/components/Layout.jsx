@@ -13,7 +13,7 @@ const Layout = () => {
               </h1>
               <div className="hidden sm:ml-6 sm:flex sm:space-x-8">
                 <NavLink
-                end
+                  end
                   to="/students"
                   className={({ isActive }) =>
                     `border-b-2 px-1 pt-1 text-sm font-medium ${
@@ -36,19 +36,7 @@ const Layout = () => {
                   }
                 >
                   Classes
-                </NavLink>
-                <NavLink
-                  to="/enrollments"
-                  className={({ isActive }) =>
-                    `border-b-2 px-1 pt-1 text-sm font-medium ${
-                      isActive
-                        ? "border-blue-500 text-blue-500"
-                        : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700"
-                    }`
-                  }
-                >
-                  Enrollments
-                </NavLink>
+                </NavLink>  
               </div>
             </div>
           </div>

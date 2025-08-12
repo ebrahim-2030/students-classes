@@ -15,4 +15,9 @@ export const createEnrollment = async (data) => {
   return res.data
 }
 
+export const getEnrollmentStudents = async (id) => {
+  const res = await axios.get(`/api/enrollments/class-students/${id}`);
+  return res.data;
+};
+
 

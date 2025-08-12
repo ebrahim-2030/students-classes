@@ -26,11 +26,11 @@ export const createEnrollment = async (req, res) => {
       student: studentId,
       class: classId,
     });
+
     if (existingEnrollment) {
       return res.status(400).json({
         success: false,
-        message: "Enrollment already exists",
-        data: null,
+        message: "Enrollment already exists"
       });
     }
 
@@ -66,7 +66,6 @@ export const getStudentInCalss = async (req, res) => {
     }
 
     const students = enrollments.map((enroll) => enroll.student);
-    console.log(students);
 
     res.status(200).json({ success: true, data: students });
   } catch (err) {

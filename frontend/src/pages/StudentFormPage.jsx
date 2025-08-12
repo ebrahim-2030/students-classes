@@ -8,7 +8,7 @@ import {
 } from "../services/StudentService";
 import { useNavigate, useParams } from "react-router-dom";
 
-const StudentFormPage = ({ isEditing }) => {
+const StudentFormPage = () => {
   const { id } = useParams();
 
   const [formData, setFormData] = useState({
@@ -60,7 +60,7 @@ const StudentFormPage = ({ isEditing }) => {
     }
     try {
       let res;
-      if (isEditing) {
+      if (id) {
         res = await updateStudent(id, formData);
       } else {
         res = await createStudent(formData);
@@ -68,7 +68,7 @@ const StudentFormPage = ({ isEditing }) => {
 
       if (res.success) {
         toast.success(
-          `Student ${isEditing ? "updated" : "created"} successfully`
+          `Student ${id ? "updated" : "created"} successfully`
         );
         navigate("/students");
         getAllStudents();

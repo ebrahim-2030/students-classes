@@ -7,6 +7,7 @@ import StudentFormPage from "./pages/StudentFormPage";
 import ClassFormPage from "./pages/ClassFormPage";
 import { Toaster } from "react-hot-toast";
 import StudentDetailsPage from "./pages/StudentDetailsPage";
+import StudentsClass from "./pages/StudentsClass";
 
 const App = () => {
   return (
@@ -20,13 +21,15 @@ const App = () => {
             <Route path="students">
               <Route index element={<Students />} />
               <Route path="new" element={<StudentFormPage />} />
-              <Route path="edit/:id" element={<StudentFormPage isEditing />} />
+              <Route path="edit/:id" element={<StudentFormPage  />} />
               <Route path="details/:id" element={<StudentDetailsPage />} />
             </Route>
 
             <Route path="classes">
               <Route index element={<Classes />} />
+              <Route path="students/:id" element={<StudentsClass />} />
               <Route path="new" element={<ClassFormPage />} />
+              <Route path="edit/:id" element={<ClassFormPage />} />
             </Route>
 
             <Route path="enrollments" element={<Enrollments />} />

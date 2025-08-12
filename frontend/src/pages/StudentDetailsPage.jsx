@@ -8,6 +8,7 @@ import {
   unenrollStudent,
 } from "../services/enrollmentService";
 import { getAllClasses } from "../services/classService";
+import Loader from "../components/Loader";
 
 const StudentDetailsPage = () => {
   const { id } = useParams();
@@ -16,6 +17,7 @@ const StudentDetailsPage = () => {
   const [avilableClasses, setAvilableClasses] = useState([]);
   const [selectedClass, setSelectedClass] = useState(null);
 
+  
   const fetchStudent = async () => {
     try {
       const res = await getSingleStudent(id);
@@ -78,20 +80,12 @@ const StudentDetailsPage = () => {
         student: id,
         class: selectedClass._id,
       });
-      if (res.success) {
-        toast.success("Enrolled successfully");
-        fetchStudentEnrollments();
-        setSelectedClass(null);
-      } else {
-        toast.error(res.message);
-      }
+
+      toast.success("Enrolled successfully");
+      fetchStudentEnrollments();
+      setSelectedClass(null);
     } catch (err) {
-      if (import.meta.env.VITE_NODE_ENV === "development") {
-        toast.error(err.message);
-        console.log(err.response.data.message);
-      } else {
-        toast.error("Something went wrong. Please try again.");
-      }
+      toast.error(err.response.data.message);
     }
   };
 
@@ -103,19 +97,11 @@ const StudentDetailsPage = () => {
     try {
       const res = await unenrollStudent({ class: classId, student: id });
 
-      if (res.success) {
-        toast.success("Unenrolled Successfully");
-        fetchStudentEnrollments();
-      } else {
-        toast.error("Failed to un");
-      }
+      toast.success("Unenrolled Successfully");
+      fetchStudentEnrollments();
     } catch (err) {
-      if (import.meta.env.VITE_NODE_ENV === "development") {
-        toast.error(err.message);
-        console.log(err);
-      } else {
-        toast.error("Something went wrong. Please try again.");
-      }
+      toast.error(err.message);
+      console.log(err);
     }
   };
 
@@ -127,7 +113,7 @@ const StudentDetailsPage = () => {
 
   console.log(avilableClasses);
 
-  return (
+  return student ? (
     <div className="max-w-4xl mx-auto p-6">
       <div className="bg-white rounded-lg shadow-md p-6 mb-6">
         <div className="flex justify-between items-center">
@@ -179,12 +165,12 @@ const StudentDetailsPage = () => {
                     >
                       <div>
                         <h3 className="text-lg font-medium  mb-1">
-                          {enroll.title}
+                          {enroll?.title}
                         </h3>
-                        <p className=" text-sm">Code: {enroll.code}</p>
+                        <p className=" text-sm">Code: {enroll?.code}</p>
                       </div>
                       <button
-                        onClick={() => handleUnenrollStudent(enroll._id)}
+                        onClick={() => handleUnenrollStudent(enroll?._id)}
                         className="p-1 bg-white rounded cursor-pointer text-zinc-500 text-sm font-medium"
                       >
                         Unenroll
@@ -204,16 +190,7 @@ const StudentDetailsPage = () => {
           onSubmit={handleEnrollStudent}
           className="flex items-center gap-4"
         >
-          {/* <div className="flex flex-col gap-1">
-            <input
-              className="py-2 px-4 border outline-0 border-zinc-200 rounded"
-              type="text"
-              name="student"
-              placeholder="Name"
-              value={student?.studentName}
-              disabled
-            />
-          </div> */}
+
           <select
             value={selectedClass?._id || ""}
             onChange={(e) => {
@@ -241,6 +218,8 @@ const StudentDetailsPage = () => {
         </form>
       </div>
     </div>
+  ) : (
+    <Loader />
   );
 };
 
