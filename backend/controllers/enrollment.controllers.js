@@ -19,19 +19,21 @@ export const createEnrollment = async (req, res) => {
     if (!student || !classObj) {
       return res
         .status(404)
-        .jsont({ success: false, message: "Student or class not found" });
+        .json({ success: false, message: "Student or class not found" });
     }
 
     const existingEnrollment = await Enrollment.findOne({
       student: studentId,
       class: classId,
     });
-
     if (existingEnrollment) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Enrollment already exist" });
+      return res.status(400).json({
+        success: false,
+        message: "Enrollment already exists",
+        data: null,
+      });
     }
+
 
     const enrollment = await Enrollment.create({
       student: studentId,
@@ -69,6 +71,34 @@ export const getStudentInCalss = async (req, res) => {
     res.status(200).json({ success: true, data: students });
   } catch (err) {
     console.log("ERROR IN GET_STUDENT_IN_CLASS CONTROLLER", err.message);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      error: err.message,
+    });
+  }
+};
+
+// get student enrollments
+export const getStudentEnrollment = async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const enrollments = await Enrollment.find({ student: id }).populate(
+      "class"
+    );
+
+    if (!enrollments) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Students not found" });
+    }
+
+    const enrollmentClasses = enrollments.map((enroll) => enroll.class);
+
+    res.status(200).json({ success: true, data: enrollmentClasses });
+  } catch (error) {
+    console.log("ERROR IN GET_STUDENT_ENROLLMENTS CONTROLLER", err.message);
     res.status(500).json({
       success: false,
       message: "Internal server error",

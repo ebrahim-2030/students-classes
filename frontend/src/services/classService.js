@@ -1,6 +1,6 @@
 import axios from "axios";
 
-export const getAllClasses = async (data)=> {
+export const getAllClasses = async ()=> {
   const res = await axios.get('/api/classes');
-  return res.data.data;
+  return res.data;
 };
