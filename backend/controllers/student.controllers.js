@@ -1,3 +1,4 @@
+import Enrollment from "../models/Enrollment.js";
 import Student from "../models/Student.js";
 
 // create student
@@ -95,6 +96,8 @@ export const deleteStudent = async (req, res) => {
         .status(404)
         .json({ success: false, message: "Student not found" });
     }
+
+    // await Enrollment.findByIdAndDelete(id)
 
     res.status(200).json({
       success: true,

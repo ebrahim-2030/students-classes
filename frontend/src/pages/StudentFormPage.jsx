@@ -2,15 +2,18 @@ import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import {
   createStudent,
-  getAllStudents,
   getSingleStudent,
   updateStudent,
 } from "../services/StudentService";
 import { useNavigate, useParams } from "react-router-dom";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import Loader from "../components/Loader";
 
 const StudentFormPage = () => {
+  // get studen id from params
   const { id } = useParams();
 
+  // state to store form data
   const [formData, setFormData] = useState({
     studentName: "",
     lastname: "",
@@ -19,32 +22,46 @@ const StudentFormPage = () => {
 
   const navigate = useNavigate();
 
+  // handle form data
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  // fetch student data
+  const {
+    data: student,
+    isLoading: studentLoading,
+    isError: studentError,
+  } = useQuery({
+    queryKey: ["student", id],
+    queryFn: () => getSingleStudent(id),
+    enabled: !!id,
+  });
+
+  // fetch student data on first load
   useEffect(() => {
-    if (id) {
-      const fetchStudentData = async () => {
-        try {
-          const res = await getSingleStudent(id);
-          console.log(res);
+    if (!student) return;
 
-          setFormData(res.data);
-        } catch (err) {
-          if (import.meta.env.VITE_NODE_ENV === "development") {
-            toast.error(err.message);
-            console.log(err);
-          } else {
-            toast.error("Something went wrong. Please try again.");
-          }
-        }
-      };
-      fetchStudentData();
-    }
-  }, [id]);
+    setFormData(student);
+  }, [student]);
 
-  const handleSubmit = async (e) => {
+  // mutaion for update and add student
+  const studentMutation = useMutation({
+    mutationFn: (data) => {
+      return id ? updateStudent(id, data) : createStudent(data);
+    },
+
+    onSuccess: () => {
+      toast.success(`Student ${id ? "updated" : "added"} successfully`);
+      navigate("/students");
+    },
+    onError: (err) => {
+      toast.error(err.response?.data?.message);
+    },
+  });
+
+  // handle form submision
+  const handleSubmit = (e) => {
     e.preventDefault();
 
     if (
@@ -52,46 +69,36 @@ const StudentFormPage = () => {
       !formData.lastname.trim() ||
       !formData.email.trim()
     ) {
-      return toast.error("All fileds are required");
+      return toast.error("All fields are required");
     }
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email)) {
-      return toast.error("Please enter a valid email address");
+      return toast.error("Invalid email format");
     }
-    try {
-      let res;
-      if (id) {
-        res = await updateStudent(id, formData);
-      } else {
-        res = await createStudent(formData);
-      }
-
-      if (res.success) {
-        toast.success(
-          `Student ${id ? "updated" : "created"} successfully`
-        );
-        navigate("/students");
-        getAllStudents();
-      } else {
-        toast.error(res.message);
-      }
-    } catch (err) {
-      if (import.meta.env.VITE_NODE_ENV === "development") {
-        toast.error(err.message);
-        console.log(err);
-      } else {
-        toast.error("Something went wrong. Please try again.");
-      }
-    }
+    studentMutation.mutate(formData);
   };
+
+  // handle error
+  useEffect(() => {
+    if (studentError) {
+      const err = studentError;
+      toast.error(err.resonse?.data?.message);
+    }
+  }, [studentError]);
+
+  // handle loading
+  if (studentLoading) {
+    return <Loader />;
+  }
 
   return (
     <div className="flex flex-col justify-center p-8 pt-12 border border-blue-50  mx-auto items-center w-96 bg-white rounded-xl shado">
-      
       <form
         onSubmit={handleSubmit}
         className="w-full   text-zinc-700 flex flex-col gap-8"
       >
+        {/* student name */}
         <div className="flex flex-col gap-1">
           <input
             className="py-2 px-4 border outline-0 border-zinc-200 rounded"
@@ -102,6 +109,8 @@ const StudentFormPage = () => {
             onChange={handleChange}
           />
         </div>
+
+        {/* student lastname  */}
         <div className="flex flex-col gap-1">
           <input
             className="py-2 px-4 border outline-0 border-zinc-200 rounded"
@@ -112,6 +121,8 @@ const StudentFormPage = () => {
             onChange={handleChange}
           />
         </div>
+
+        {/* student email */}
         <div className="flex flex-col gap-1">
           <input
             className="py-2 px-4 border outline-0 border-zinc-200 rounded"
@@ -123,6 +134,7 @@ const StudentFormPage = () => {
           />
         </div>
 
+        {/* submision button */}
         <button
           type="submit"
           className="py-1.5 px-6 bg-blue-500  mx-auto text-white mb-2 rounded-md cursor-pointer"

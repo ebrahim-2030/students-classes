@@ -2,8 +2,10 @@ import axios from "axios";
 
 export const getAllClasses = async () => {
   const res = await axios.get("/api/classes");
-  return res.data;
+  return res.data.data;
 };
+
+
 
 export const createClass = async (formData) => {
   const res = await axios.post("/api/classes/create", formData);
@@ -12,7 +14,7 @@ export const createClass = async (formData) => {
 
 export const getSingleClass = async (id) => {
   const res = await axios.get(`/api/classes/${id}`);
-  return res.data;
+  return res.data.data;
 };
 
 export const updateClass = async (formData, id) => {

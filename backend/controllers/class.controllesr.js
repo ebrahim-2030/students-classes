@@ -1,8 +1,9 @@
 import Class from "../models/Class.js";
+import Enrollment from "../models/Enrollment.js";
 
 // create class
 export const createClass = async (req, res) => {
-  const { title, code } = req.body;
+  const { title, code, description } = req.body;
 
   try {
     if (!title || !code) {
@@ -14,6 +15,7 @@ export const createClass = async (req, res) => {
     const newClass = {
       title,
       code,
+      description
     };
 
     const savedClass = await Class.create(newClass);
@@ -78,6 +80,11 @@ export const deleteClass = async (req, res) => {
   const { id } = req.params;
 
   try {
+   
+    const classEnrollments = await Enrollment.find({class: id}).populate("student");
+    if (classEnrollments.length > 0) {
+      return res.status(400).json({success: false, message: "Cannot delete class, it has enrollments."})
+    }
     const deletedClass = await Class.findOneAndDelete(id);
 
     if (!deletedClass) {

@@ -17,7 +17,7 @@ export const deleteStudent = async (id) => {
 
 export const getSingleStudent = async (id) => {
   const res = await axios.get(`/api/students/${id}`);
-  return res.data;
+  return res.data.data;
 };
 
 export const updateStudent = async (id, formData) => {

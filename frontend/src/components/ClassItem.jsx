@@ -1,43 +1,49 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 import { deleteClass } from "../services/classService";
 import toast from "react-hot-toast";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-const ClassItem = ({ cls, index, fetchAllClasses }) => {
+const ClassItem = ({ cls, index }) => {
   const navigate = useNavigate();
 
-  const handleDeleteClass = async () => {
+ 
+  const queryClient = useQueryClient();
+
+  // mutaion for handle delete class
+  const deleteMutaion = useMutation({
+    mutationFn: (id) => deleteClass(id),
+    onSuccess: () => {
+      toast.success("Class deleted successfully");
+      queryClient.invalidateQueries(["classes"]);
+    },
+    onError: (err) => {
+      toast.error(
+        err.response?.data?.message || "Something went wrong. Please try again."
+      );
+    },
+  });
+
+
+  // handle delete class
+  const handleDeleteClass = () => {
     const confirm = window.confirm(
-      "Are you sure , you wanna delete this class?"
+      "Are you sure you want to delete this class?"
     );
     if (!confirm) {
       return;
     }
-    try {
-      const res = await deleteClass(cls._id);
-
-      if (res) {
-        toast.success("Class deleted successfully");
-        fetchAllClasses();
-      } else {
-        toast.error(res.message);
-      }
-    } catch (err) {
-      if (import.meta.env.VITE_NODE_ENV === "development") {
-        toast.error(err.message);
-        console.log(err);
-      } else {
-        toast.error("Something went wrong. Please try again.");
-      }
-    }
+    deleteMutaion.mutate(cls._id);
   };
 
   return (
     <tr className="border-y border-zinc-300 ">
+      {/* class code */}
       <td className="px-2 py-4 font-bold">{cls.code}</td>
+      {/* class title */}
       <td className="px-2 py-4 capitalize">{cls.title}</td>
+      {/* class description */}
       <td className="px-2 py-4 max-sm:hidden capitalize">{cls.description}</td>
-      {/* <td className="px-2 py-4 max-sm:hidden">{cls.email}</td> */}
+      {/* action buttons (edit & delete) */}
       <td className="flex text-xs gap-3 px-2 py-4 flex-col items-center lg:flex-row  ">
         <button
           onClick={() => navigate(`/classes/edit/${cls._id}`)}
@@ -53,7 +59,9 @@ const ClassItem = ({ cls, index, fetchAllClasses }) => {
           delete
         </button>
       </td>
-      <td className="px-2 py-4  max-sm:hidden">
+
+      {/* view students buttons */}
+      <td className="px-2 py-4  ">
         <button
           onClick={() => navigate(`students/${cls._id}`)}
           className=" underline cursor-pointer"

@@ -1,28 +1,26 @@
-import React, { useEffect, useState } from "react";
 import { getAllStudents } from "../services/StudentService";
 import StudentItem from "../components/StudentItem";
 import { useNavigate } from "react-router-dom";
 import Loader from "../components/Loader";
+import { useQuery } from "@tanstack/react-query";
+import Error from "../components/Error";
 
 const Students = () => {
-  const [students, setStudents] = useState(null);
-
   const navigate = useNavigate();
 
-  const fetchStudents = async () => {
-    try {
-      const students = await getAllStudents();
-      setStudents(students);
-      console.log(students);
-    } catch (err) {
-      console.log("Something went wrong", err.message);
-    }
-  };
-  useEffect(() => {
-    fetchStudents();
-  }, []);
+  // fetch students
+  const { data, isLoading, isError } = useQuery({
+    queryKey: "students",
+    queryFn: getAllStudents,
+  });
 
-  return students ? (
+  // handle loading
+  if (isLoading) return <Loader />;
+
+  // handle error
+  if (isError) return <Error />;
+
+  return (
     <div>
       <button
         onClick={() => navigate("/students/new")}
@@ -30,7 +28,7 @@ const Students = () => {
       >
         Add Student
       </button>
-      {students.length > 0 ? (
+      {data.length > 0 ? (
         <div>
           <div className="relative max-w-4xl overflow-y-auto bg-white px-4 shadow rounded-lg scroll-auto ">
             <table className="w-full text-sm text-zinc-500">
@@ -46,27 +44,22 @@ const Students = () => {
                     Lastname
                   </th>
 
-                  <th scope="col" className="px-2 py-4">
+                  <th scope="col" className="px-2 py-4 max-sm:hidden">
                     Email
                   </th>
 
                   <th scope="col" className="px-2 py-4">
                     Actions
                   </th>
-                  <th scope="col" className="px-2 py-4">
+                  <th scope="col" className="px-2 py-4 ">
                     Profile
                   </th>
                 </tr>
               </thead>
               <tbody>
-                {students.map((stu, index) => {
+                {data.map((stu, index) => {
                   return (
-                    <StudentItem
-                      key={index}
-                      index={index + 1}
-                      stu={stu}
-                      fetchStudents={fetchStudents}
-                    />
+                    <StudentItem key={index} index={index + 1} stu={stu} />
                   );
                 })}
               </tbody>
@@ -77,8 +70,6 @@ const Students = () => {
         <h1 className="font-bold text-blue-500">No Student Found!</h1>
       )}
     </div>
-  ) : (
-    <Loader />
   );
 };
 

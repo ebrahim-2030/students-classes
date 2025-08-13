@@ -36,7 +36,7 @@ const Layout = () => {
                   }
                 >
                   Classes
-                </NavLink>  
+                </NavLink>
               </div>
             </div>
           </div>

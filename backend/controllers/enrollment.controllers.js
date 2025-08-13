@@ -30,10 +30,9 @@ export const createEnrollment = async (req, res) => {
     if (existingEnrollment) {
       return res.status(400).json({
         success: false,
-        message: "Enrollment already exists"
+        message: "Enrollment already exists",
       });
     }
-
 
     const enrollment = await Enrollment.create({
       student: studentId,
